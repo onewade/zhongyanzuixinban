@@ -52,7 +52,7 @@ const overviewContent = {
           {
               title: "生产企业",
               companies: [
-                  "金叶卷烟厂（澳门）有限公司",
+                  "中国烟草国际（澳门）制造有限公司",
                   "中烟国际老挝制造有限公司",
                   "威尼顿集团有限公司",
                   "中烟国际欧洲有限公司"
@@ -115,7 +115,7 @@ const overviewContent = {
       {
         title: '生產企業',
         companies: [
-          '金葉卷煙廠（澳門）有限公司',
+          '中國煙草國際（澳門）製造有限公司',
           '中煙國際老撾製造有限公司',
           '中煙國際歐洲有限公司',
           '威尼頓集團有限公司'
@@ -186,7 +186,7 @@ const overviewContent = {
           {
               title: "Manufacturing Enterprises",
               companies: [
-                  "Golden Leaf (Macau) Tobacco's Manufacturing Limited",
+                  "China Tobacco International (Macao) Manufacturing Company Limited",
                   "China Tobacco International Lao Manufacturing Co., Ltd.",
                   "Viniton Group Co., Ltd",
                   "China Tobacco International Europe Company S.R.L."
