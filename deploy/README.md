@@ -1,13 +1,13 @@
 # 中烟国际集团网站 — 环境与部署指南
 
-> 本文件包含生产/演示两套环境的全部凭据与部署方法。仓库为 **私有仓库**，仅供项目维护者与协作 AI 使用。换电脑/换 AI 工具时，拉取本仓库后直接读本文件即可完成部署，无需再向人确认。
+> 本文件包含生产/演示两套环境的部署方法与配置参考。**服务器密码、Git Token 与私钥等敏感凭据不入 Git 仓库**，统一保存在本机未入库的 `中烟基本信息.txt` 与本机 `~/.ssh/` 中。
 
 ---
 
 ## 一、仓库与分支策略
 
 - **远程仓库**：`https://gitee.com/yang-shuangyi/zhongyanzuixinban.git`（Gitee 私有仓库）
-- **push 凭据**：账号 `onewade` / 密码 `Shuangyi1988`
+- **push 凭据**：账号 `onewade` / 凭据见本机未入库 `中烟基本信息.txt`（建议使用访问令牌 Token，勿明文写入仓库）
 - **关键分支**：
   | 分支 | 用途 | 部署到 |
   |---|---|---|
@@ -19,7 +19,7 @@
 
 ---
 
-## 二、环境信息一览（含明文凭据）
+## 二、环境信息一览（已脱敏）
 
 | 项 | 生产环境 | 演示环境 |
 |---|---|---|
@@ -27,7 +27,7 @@
 | **服务器 IP** | 103.107.88.249 | 180.76.235.116 |
 | **SSH 端口** | 22 | 22 |
 | **SSH 账号** | sunhuijun | root |
-| **SSH 密码** | Welcome1# | Shuangyi1988 |
+| **SSH 认证** | 见本机 `中烟基本信息.txt` 或本机密钥（`ssh zhongyan-prod`） | 已禁用密码登录，使用本机 SSH 私钥（`ssh zhongyan-jump`） |
 | **源码目录** | /home/sunhuijun/sourcecode/tobacco | /home/demo/sourcecode/tobacco |
 | **部署目录** | /usr/share/nginx/html/tobacco | /usr/share/nginx/html/tobacco |
 | **备份目录** | /usr/share/nginx/html/backups | /usr/share/nginx/html/backups |
@@ -94,7 +94,7 @@ deploy/
    ```
 2. SSH 登录演示服务器并执行部署脚本：
    ```bash
-   ssh root@180.76.235.116          # 密码 Shuangyi1988
+   ssh zhongyan-jump                # 已关闭密码登录，使用本机 ~/.ssh/id_ed25519_zhongyan_jump 免密登录
    bash /home/demo/tobacco/publish_script/full_deploy.sh
    ```
 3. 脚本自动完成：`git fetch+reset release → npm install → npm run build → 备份旧版本到 tobacco_demo_<时间戳> → 清空部署目录 → 拷贝新产物 → chmod 755 → 清理超过 10 个的旧备份`
@@ -114,7 +114,7 @@ deploy/
    ```
 2. SSH 登录生产服务器并执行部署脚本：
    ```bash
-   ssh sunhuijun@103.107.88.249     # 密码 Welcome1#
+   ssh zhongyan-prod                # 通过跳板机 ProxyJump 免密穿透（原账号凭据见本机 中烟基本信息.txt）
    bash /home/sunhuijun/tobacco/publish_script/full_deploy.sh
    ```
 3. 脚本自动完成：`git fetch+reset main → npm install → npm run build → 备份旧版本到 tobacco_<时间戳> → 清空部署目录 → 拷贝新产物 → chmod 755 → 清理超过 10 个的旧备份`
@@ -175,7 +175,7 @@ bash /home/sunhuijun/tobacco/publish_script/full_deploy.sh
 
 ### 生产（prod/nginx/）
 - `nginx.conf`：主配置，`include /etc/nginx/conf.d/*.conf`，限制并发连接 5、限速 100k，隐藏版本号
-- `default.conf`：`listen 80 + 443 ssl`，证书 `/etc/nginx/conf.d/www.cti-group.com.hk.pem/.key`，root `/usr/share/nginx/html/tobacco/`，`try_files $uri $uri/ /index.html`（SPA history 路由），静态资源缓存 1 年，HTML 禁缓存
+- `default.conf`：80 端口 301 强制跳转 HTTPS，443 启用 `TLSv1.2 / TLSv1.3` 与 HSTS 等安全响应头（静态资源块内显式补齐安全头防覆盖），证书 `/etc/nginx/conf.d/www.cti-group.com.hk.pem/.key`，root `/usr/share/nginx/html/tobacco/`，`try_files $uri $uri/ /index.html`（SPA history 路由），静态资源缓存 1 年，HTML 禁缓存（生产覆盖前需用 root 确认证书包含 `cti-group.com.hk` 与 `www.cti-group.com.hk` 双域名 SAN）
 
 ### 演示（demo/nginx/）
 - `nginx.conf`：`listen 5177`，root `/usr/share/nginx/html/tobacco`，含 `/project-tracker/` 反代到 `127.0.0.1:5178`（另一个子项目，部署在 `/opt/project-tracker/`，非本项目维护范围）
