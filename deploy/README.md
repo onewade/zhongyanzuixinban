@@ -62,8 +62,12 @@ deploy/
     ├── publish_script/
     │   ├── full_deploy.sh         # 演示一键部署（备份名带 _demo_ 后缀）
     │   └── publish.sh             # 拉取脚本：git fetch + reset --hard release
-    └── nginx/
-        └── nginx.conf             # 演示 Nginx（listen 5177，含 project-tracker 反代）
+    ├── nginx/
+    │   └── nginx.conf             # 演示 Nginx（listen 5177，含 project-tracker 反代）
+    └── monthly_report/            # 云端月度访问统计定时发件脚本归档（脱敏）
+        ├── send_monthly_report.py # 定时入口：生成上月 Word 报告并经 QQ SMTP 发送
+        ├── .env.example           # SMTP 环境变量模板（真实授权码仅存服务器 .env）
+        └── monthly-visit-report.cron # /etc/cron.d/monthly-visit-report 副本（每月1日 09:00）
 ```
 
 > 服务器上的脚本路径是硬编码的（`/home/sunhuijun/...` 或 `/home/demo/...`）。本目录里的脚本**仅作版本化归档与参考**，实际部署时**直接在服务器上执行原路径脚本**，不要把本地脚本拷回服务器覆盖（避免路径/分支不一致）。

@@ -1,0 +1,7 @@
+SHELL=/bin/bash
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/bin
+LANG=en_US.utf8
+LC_ALL=en_US.utf8
+PYTHONIOENCODING=utf-8
+# 每月1号 09:00 自动生成上月访问统计报告并邮件发送至 393806980@qq.com
+0 9 1 * * root cd /root/monthly_report && /usr/bin/python3 send_monthly_report.py >> /root/monthly_report/cron.log 2>&1
